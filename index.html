@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Little Letter With Love</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Quicksand", Arial, sans-serif;
+      background: linear-gradient(180deg, #ffe5f1, #fff);
+      color: #9b004f;
+      overflow-x: hidden;
+    }
+
+    .heart {
+      position: fixed;
+      font-size: 32px;
+      opacity: 0.55;
+      pointer-events: none;
+      animation: float 5s infinite ease-in-out;
+      z-index: 1;
+    }
+
+    .heart:nth-child(1) { top: 12%; left: 10%; animation-delay: 0s; }
+    .heart:nth-child(2) { top: 25%; right: 15%; animation-delay: 1s; }
+    .heart:nth-child(3) { bottom: 22%; left: 8%; animation-delay: 2s; }
+    .heart:nth-child(4) { bottom: 18%; right: 12%; animation-delay: 3s; }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0) rotate(0deg);
+      }
+
+      50% {
+        transform: translateY(-18px) rotate(8deg);
+      }
+    }
+
+    .container {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 20px;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .box {
+      width: 100%;
+      max-width: 760px;
+    }
+
+    h1,
+    .card-title,
+    .letter-title,
+    .date {
+      font-family: "Dancing Script", cursive;
+    }
+
+    h1 {
+      font-size: clamp(46px, 7vw, 78px);
+      line-height: 1.05;
+      font-weight: 700;
+      color: #b10058;
+      margin-bottom: 18px;
+    }
+
+    h1 span {
+      color: #ff5cad;
+    }
+
+    .card {
+      width: 390px;
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 34px 24px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid #ffc2dd;
+      border-radius: 22px;
+      box-shadow: 0 24px 60px rgba(155, 0, 79, 0.18);
+      position: relative;
+    }
+
+    .card::before,
+    .card::after {
+      content: "♥";
+      position: absolute;
+      color: #ff87bf;
+      font-size: 18px;
+    }
+
+    .card::before {
+      top: 18px;
+      left: 18px;
+    }
+
+    .card::after {
+      right: 18px;
+      bottom: 18px;
+    }
+
+    .envelope {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 25px;
+      font-weight: 700;
+      color: #b10058;
+      margin-bottom: 22px;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      min-height: 54px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 14px 24px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+      font-family: "Quicksand", Arial, sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #readBtn {
+      background: #ff2f92;
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(255, 47, 146, 0.35);
+    }
+
+    #readBtn:hover {
+      transform: translateY(-2px);
+      background: #e80078;
+    }
+
+    #deleteBtn {
+      position: fixed;
+      z-index: 50;
+      background: #fff;
+      color: #ff2f92;
+      border: 2px solid #ffacd2;
+      touch-action: none;
+    }
+
+    .hint {
+      margin-top: 18px;
+      font-size: 14px;
+      color: #ee5ba5;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      background: rgba(80, 0, 40, 0.28);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .letter {
+      width: 760px;
+      max-width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 42px 46px;
+      background: #fffafc;
+      color: #222;
+      border: 1px solid #ffd1e5;
+      border-radius: 18px;
+      box-shadow: 0 25px 70px rgba(80, 0, 40, 0.35);
+      line-height: 1.8;
+      text-align: left;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .close {
+      position: sticky;
+      top: 0;
+      float: right;
+      padding: 8px 15px;
+      background: #ff2f92;
+      color: #fff;
+      font-size: 14px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .date {
+      text-align: right;
+      margin-bottom: 24px;
+      color: #444;
+      font-size: 20px;
+      line-height: 1.4;
+    }
+
+    .letter-title {
+      text-align: left;
+      color: #b10058;
+      font-size: 36px;
+      margin-bottom: 24px;
+    }
+
+    .letter p {
+      margin-bottom: 16px;
+      font-size: 17px;
+      line-height: 1.85;
+    }
+
+    /* FIX ẢNH: áp dụng cho cả máy tính và điện thoại */
+    .letter-photo {
+      width: 100%;
+      margin: 20px 0 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .letter-photo img {
+      width: auto !important;
+      height: auto !important;
+      max-width: 280px !important;
+      max-height: 380px !important;
+      object-fit: contain !important;
+      display: block !important;
+      border-radius: 18px;
+      box-shadow: 0 14px 35px rgba(80, 0, 40, 0.18);
+      border: 1px solid #ffd1e5;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 32px 16px;
+      }
+
+      h1 {
+        font-size: 48px;
+      }
+
+      .card {
+        padding: 30px 20px;
+      }
+
+      .modal {
+        padding: 12px;
+        align-items: flex-start;
+      }
+
+      .letter {
+        max-height: 94vh;
+        padding: 28px 20px;
+        border-radius: 16px;
+      }
+
+      .letter p {
+        font-size: 15.8px;
+        line-height: 1.8;
+      }
+
+      .date {
+        font-size: 18px;
+        padding-right: 68px;
+      }
+
+      .letter-title {
+        font-size: 32px;
+      }
+
+      button {
+        padding: 12px 18px;
+        font-size: 15px;
+      }
+
+      .letter-photo img {
+        max-width: 82vw !important;
+        max-height: 360px !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="heart">💗</div>
+  <div class="heart">💌</div>
+  <div class="heart">💕</div>
+  <div class="heart">💞</div>
+
+  <main class="container">
+    <div class="box">
+      <h1>
+        A Letter From<br>
+        <span>Nghe An With Love</span>
+      </h1>
+
+      <div class="card">
+        <div class="envelope">💌</div>
+        <div class="card-title">Dear Tuyết, there is a letter for you.</div>
+
+        <div class="buttons">
+          <button id="readBtn">Read the Letter</button>
+          <button id="deleteBtn">Delete</button>
+        </div>
+
+        <p class="hint">Try reading it first.</p>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal" id="letterModal">
+    <div class="letter">
+      <button class="close" id="closeBtn">Close</button>
+
+      <div class="date">
+        Nghệ An, 10/06/2026<br>
+        01:00 AM
+      </div>
+
+      <h2 class="letter-title">Dear Tuyết,</h2>
+
+      <p>
+        Khi anh viết những dòng này, anh đang ngồi làm việc.
+        Sau khi về quê, công việc còn nhiều, cưới xin thì liên tục. Nhưng trong đầu anh vẫn cứ nghĩ về em,
+        về nụ cười của em và những khoảnh khắc hai đứa ở cạnh nhau.
+      </p>
+
+      <p>
+        Tối hôm em hỏi anh rằng anh yêu em từ khi nào, thật ra anh cũng không biết chính xác câu trả lời.
+        Có lẽ tình cảm ấy không đến trong một khoảnh khắc cụ thể nào, mà lớn dần lên qua từng lần mình gặp gỡ,
+        từng câu chuyện, từng ánh mắt hay nụ cười của em. Để rồi đến hôm nay, có lẽ cả hai ta nhận ra tình yêu đó
+        không còn là một điều mơ hồ hay nhất thời nữa, mà đã đủ rõ ràng, đủ mạnh mẽ và đủ để chúng ta mong về
+        một cái kết thật đẹp cho nhau.
+      </p>
+
+      <p>
+        Anh vẫn còn nhớ như in lần đầu hai đứa ngồi cạnh nhau ở Hồ Tây, dưới ánh đèn, em cười với anh, nụ cười
+        tươi tắn của em và giai điệu bài hát “Thích quá rùi nà”. Anh nhớ hôm 30/4, lúc anh qua đón em, người ướt
+        như chuột lột, nhưng chỉ cần nhìn thấy em là anh đã thấy vui rồi. Hay lần 2 đứa môi sát môi dưới mái hiên
+        quán cà phê trong đêm mưa giông. Anh cũng nhớ những thứ rất nhỏ thôi, khi anh thấy em dùng áo anh làm
+        áo nắng (mặc dù trông nó rất là thiếu thẩm mỹ), hay lần em đòi cùng anh đi mưa 20km sang Vinh. Những
+        khoảnh khắc bên em không quá nhiều, nhưng với anh, từng giây từng phút đều là vô giá. Và anh cũng nhận
+        ra một điều: chỉ cần em là nơi anh muốn đến, thì có xa một chút, mưa một chút, hay khó khăn một chút,
+        anh cũng vẫn muốn đi.
+      </p>
+
+      <p>
+        *Take note đoạn này 1 chút: lần anh đi xe máy ra HN và bị rơi điện thoại, thật sự thì khi đó anh không
+        có tiền mặt (còn khoảng 30k trong ví) nhưng kỳ lạ là anh không nghĩ được nhiều. Anh chỉ nghĩ được một
+        điều: anh phải ra gặp em, bằng mọi giá (chắc là ra để vay tiền em đi về quê đó kaka :v )
+      </p>
+
+      <p>
+        Gần đây anh thấy bản thân có lúc hơi trẻ con, hay ghen linh tinh, hay làm những chuyện điên điên xàm xàm.
+        Anh biết đó cũng là một phần của tình yêu, nhưng anh cảm thấy anh cần trưởng thành và hành động chín chắn
+        hơn, để em có thể an tâm về người đàn ông thuộc quyền sở hữu của mình.
+      </p>
+
+      <p>
+        Anh không hứa sẽ là một người đàn ông hoàn hảo hay giàu có,
+        nhưng anh hứa làm một người đàn ông yêu em chân thành,
+        làm một người đàn ông tử tế, chín chắn và yêu thương gia đình.
+        Anh mong rằng em sẽ thương anh, tin anh, và cùng anh đi tiếp chặng đường phía trước.
+      </p>
+
+      <p>
+        Love you, always and forever.
+        <br>Tú
+      </p>
+
+      <div class="letter-photo">
+  <img src="love.jpg" alt="Ảnh kỷ niệm">
+</div>
+    </div>
+  </div>
+
+  <script>
+    const readBtn = document.getElementById("readBtn");
+    const deleteBtn = document.getElementById("deleteBtn");
+    const modal = document.getElementById("letterModal");
+    const closeBtn = document.getElementById("closeBtn");
+
+    function openLetter() {
+      modal.classList.add("show");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeLetter() {
+      modal.classList.remove("show");
+      document.body.style.overflow = "";
+    }
+
+    function moveDeleteButton() {
+      const padding = 18;
+      const maxX = window.innerWidth - deleteBtn.offsetWidth - padding;
+      const maxY = window.innerHeight - deleteBtn.offsetHeight - padding;
+
+      const x = Math.random() * maxX;
+      const y = Math.random() * maxY;
+
+      deleteBtn.style.left = `${Math.max(padding, x)}px`;
+      deleteBtn.style.top = `${Math.max(padding, y)}px`;
+    }
+
+    function setDeleteStartPosition() {
+      const x = window.innerWidth / 2 + 70;
+      const y = window.innerHeight / 2 + 120;
+
+      deleteBtn.style.left = `${Math.min(x, window.innerWidth - deleteBtn.offsetWidth - 18)}px`;
+      deleteBtn.style.top = `${Math.min(y, window.innerHeight - deleteBtn.offsetHeight - 18)}px`;
+    }
+
+    readBtn.addEventListener("click", openLetter);
+    closeBtn.addEventListener("click", closeLetter);
+
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) closeLetter();
+    });
+
+    deleteBtn.addEventListener("pointerenter", moveDeleteButton);
+
+    deleteBtn.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      moveDeleteButton();
+    });
+
+    deleteBtn.addEventListener("click", (event) => {
+      event.preventDefault();
+      moveDeleteButton();
+    });
+
+    window.addEventListener("load", setDeleteStartPosition);
+    window.addEventListener("resize", setDeleteStartPosition);
+  </script>
+</body>
+</html>
